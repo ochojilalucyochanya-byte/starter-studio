@@ -13,9 +13,28 @@ Four contract templates, each with its own settings that regenerate complete, sy
 
 Each template shows tabs for `lib.rs`, `Cargo.toml`, starter tests, and a README, with a copy button and a Download .zip of the full deploy-ready project. A four-step deploy guide with template-specific Stellar CLI commands, a beginner's Soroban primer, and an FAQ round out the page.
 
-## Run it
+## Setup
 
-Open `index.html` in a browser — it's a single self-contained file, no build step.
+### View the site
+
+Open `index.html` in any modern browser — no build step, no install. The .zip download loads JSZip from a CDN, so it needs an internet connection.
+
+### Host it with GitHub Pages (free)
+
+1. On GitHub, open this repo → **Settings** → **Pages**.
+2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
+3. Choose branch **main** and folder **/ (root)**, then **Save**.
+4. After a minute or two, the site is live at `https://silver257-web.github.io/soroban-starter-studio/`.
+
+### Run it locally
+
+```bash
+git clone https://github.com/silver257-web/soroban-starter-studio.git
+cd soroban-starter-studio
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000 in your browser.
 
 ## Part of the Stellar Soroban Hub set
 
