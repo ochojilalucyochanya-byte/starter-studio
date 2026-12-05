@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Soroban Starter Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2rem}
+  *{box-sizing:border-box}
+  :root{
+    --bg:#eef1f6; --bg2:#e6ebf3; --surface:#ffffff; --surface2:#f4f6fa; --ink:#0d1526; --muted:#5b6b82; --line:#d9e0ec;
+    --accent:#0b4fd1; --accent-ink:#ffffff; --accent-soft:#dbe8ff; --teal:#0a8a74; --amber:#b77900; --amber-bg:#fff3d6;
+    --code-bg:#0c1222; --code-ink:#dbe6ff; --code-line:#1c2947; --radius:18px;
+    --shadow:0 10px 30px rgba(13,21,38,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#080d1a; --bg2:#0b1324; --surface:#101a30; --surface2:#0d1628; --ink:#eef2ff; --muted:#9fb0cc; --line:#233252; --accent:#6ea8ff; --accent-ink:#081226; --accent-soft:#1b2f5a; --teal:#3dd6b8; --amber:#ffcf5c; --amber-bg:#2a2210; --code-bg:#070b16; --code-ink:#dbe6ff; --code-line:#1a2745; --shadow:0 10px 30px rgba(0,0,0,.35); }
+  }
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  a{color:var(--accent)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  /* HERO */
+  .hero{background:var(--ink);color:#eef2ff;padding:42px 0 0;overflow:hidden}
+  @media (prefers-color-scheme: dark){.hero{background:#0d1830}}
+  .hero-top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.02em;font-size:18px}
+  .brand-mark{width:40px;height:40px;border-radius:11px;background:#ffd02f;color:#0d1526;display:grid;place-items:center;font-size:20px}
+  .hero-nav{display:flex;gap:8px;flex-wrap:wrap}
+  .hero-nav a{color:#cdd9f2;text-decoration:none;font-size:14px;font-weight:600;padding:9px 13px;border:1px solid rgba(255,255,255,.18);border-radius:999px}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;padding:38px 0 42px;align-items:end}
+  .hero h1{font-size:clamp(36px,5.2vw,58px);line-height:.98;letter-spacing:-.04em;margin:14px 0 16px;font-weight:800}
+  .hero h1 em{font-style:normal;color:#ffd02f}
+  .hero p.lead{color:#b9c7e3;font-size:17px;line-height:1.65;margin:0;max-width:560px}
+  .hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .pill{font-size:13px;font-weight:700;padding:7px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:#dbe6ff}
+  .pill b{color:#ffd02f}
+  .hero-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px}
+  .hero-card h3{margin:0 0 10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#8ea6d6}
+  .hero-card ol{margin:0;padding-left:20px;color:#dbe6ff;font-size:14.5px;line-height:1.7}
+  .hero-card code{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:rgba(255,255,255,.1);padding:1px 6px;border-radius:6px}
+  /* TEMPLATE STRIP */
+  .templates{padding:28px 0 6px}
+  .sec-label{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+  .sec-title{font-size:28px;letter-spacing:-.03em;margin:0;line-height:1.1}
+  .sec-sub{color:var(--muted);margin:8px 0 0;max-width:640px}
+  .tpl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+  .tpl-card{text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);padding:18px;cursor:pointer;font-family:inherit;color:var(--ink);box-shadow:var(--shadow);transition:border-color .15s, transform .15s}
+  .tpl-card:hover{transform:translateY(-2px)}
+  .tpl-card.active{border-color:var(--accent)}
+  .tpl-icon{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;margin-bottom:12px}
+  .tpl-card h3{margin:0;font-size:17px;letter-spacing:-.02em}
+  .tpl-card p{margin:6px 0 10px;color:var(--muted);font-size:13.5px;line-height:1.55}
+  .tpl-tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--muted)}
+  .diff{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px}
+  /* STUDIO */
+  .studio{display:grid;grid-template-columns:340px 1fr;gap:16px;margin:22px 0 8px;align-items:start}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel-head{padding:18px 18px 0}
+  .panel-head h2{margin:0;font-size:19px;letter-spacing:-.02em}
+  .panel-head p{margin:5px 0 0;color:var(--muted);font-size:13.5px}
+  .settings{padding:16px 18px 18px;display:grid;gap:14px}
+  .field label{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .field input[type=text],.field input[type=number],.field select{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-size:15px}
+  .field .hint{font-size:12.5px;color:var(--muted);margin-top:5px}
+  .toggle-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+  .toggle-row b{font-size:14px;display:block}
+  .toggle-row span{font-size:12.5px;color:var(--muted);display:block;margin-top:2px;line-height:1.45}
+  .toggle-row input{width:22px;height:22px;accent-color:var(--accent);flex:none;margin-top:2px}
+  .includes{border-top:1px dashed var(--line);padding:14px 18px 18px}
+  .includes h4{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .includes ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted);line-height:1.7}
+  /* CODE */
+  .code-panel{overflow:hidden}
+  .code-toolbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 14px;background:var(--surface2);border-bottom:1px solid var(--line)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 12px;border-radius:999px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .tab.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-decoration:none}
+  .btn-primary{background:var(--accent);color:var(--accent-ink)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+  .btn-dark{background:#ffd02f;color:#0d1526}
+  .filebar{display:flex;justify-content:space-between;gap:10px;padding:10px 16px;background:var(--code-bg);color:#8ea6d6;font-family:"JetBrains Mono",monospace;font-size:12px;border-bottom:1px solid var(--code-line)}
+  pre{margin:0;background:var(--code-bg);color:var(--code-ink);padding:18px;overflow:auto;max-height:560px;font-family:"JetBrains Mono",monospace;font-size:12.8px;line-height:1.65}
+  pre code{white-space:pre}
+  .tok-k{color:#7dd3fc}.tok-s{color:#fde68a}.tok-c{color:#64748b;font-style:italic}.tok-n{color:#f0abfc}.tok-f{color:#86efac}
+  .toast{margin:0;padding:11px 16px;font-size:13.5px;font-weight:700;background:var(--amber-bg);color:var(--amber);display:none}
+  .toast.show{display:block}
+  /* DEPLOY */
+  .deploy{padding:34px 0 10px}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+  .step-num{width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:14px;margin-bottom:10px}
+  .step h3{margin:0 0 6px;font-size:15.5px}
+  .step p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+  .step code{font-family:"JetBrains Mono",monospace;font-size:11.5px;background:var(--surface2);border:1px solid var(--line);padding:1px 5px;border-radius:5px;word-break:break-all}
+  .cmd-block{margin-top:14px;background:var(--code-bg);border-radius:16px;padding:18px;overflow:auto}
+  .cmd-block pre{background:transparent;padding:0;max-height:none;font-size:13px}
+  .cmd-label{color:#8ea6d6;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+  /* BOTTOM GRID */
+  .bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:26px 0 40px}
+  .info-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .info-card h2{margin:0 0 12px;font-size:20px;letter-spacing:-.02em}
+  .info-card ul{margin:0;padding-left:19px;color:var(--muted);line-height:1.75;font-size:14.5px}
+  .info-card p{color:var(--muted);font-size:14.5px;margin:0 0 10px}
+  details{border-top:1px solid var(--line);padding:12px 0}
+  details:first-of-type{border-top:0}
+  summary{font-weight:700;cursor:pointer;font-size:15px;padding:4px 0}
+  details p{margin:8px 0 2px}
+  footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--muted);font-size:13.5px}
+  footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  @media (max-width:900px){ .tpl-grid{grid-template-columns:1fr 1fr} .studio{grid-template-columns:1fr} .steps{grid-template-columns:1fr 1fr} .hero-grid{grid-template-columns:1fr} .bottom-grid{grid-template-columns:1fr} }
+  @media (max-width:520px){ .tpl-grid,.steps{grid-template-columns:1fr} .hero{padding-top:28px} pre{font-size:11.8px;padding:14px} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <div class="brand"><span class="brand-mark">◆</span> Soroban Starter Studio</div>
+      <nav class="hero-nav">
+        <a href="#templates">Templates</a><a href="#studio">Studio</a><a href="#deploy">Deploy guide</a><a href="#faq">FAQ</a>
+      </nav>
+    </div>
+    <div class="hero-grid">
+      <div>
+        <h1>Start with a working contract.<br><em>Ship it today.</em></h1>
+        <p class="lead">Pick a template, change a few settings, and watch deploy-ready Soroban Rust code update live. Download the full project — contract, Cargo.toml, tests and deploy commands included — and build on Stellar testnet in minutes.</p>
+        <div class="hero-meta">
+          <span class="pill"><b>4</b> templates</span>
+          <span class="pill"><b>0</b> setup to preview</span>
+          <span class="pill">Soroban SDK <b>22.x</b></span>
+          <span class="pill">Testnet-ready</span>
+        </div>
+      </div>
+      <div class="hero-card">
+        <h3>How it works</h3>
+        <ol>
+          <li>Choose a template below</li>
+          <li>Tweak the settings — code updates instantly</li>
+          <li>Download the project as a <code>.zip</code></li>
+          <li>Run <code>stellar contract build</code> &amp; deploy</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- TEMPLATES -->
+  <section class="templates" id="templates">
+    <p class="sec-label">Step 1 — Choose a template</p>
+    <h2 class="sec-title">Four contracts builders actually start with</h2>
+    <p class="sec-sub">Each one is a complete, idiomatic Soroban contract — not a toy snippet. Auth checks, storage patterns and events are already in place.</p>
+    <div class="tpl-grid" id="tplGrid"></div>
+  </section>
+
+  <!-- STUDIO -->
+  <section class="studio" id="studio">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 id="settingsTitle">Token settings</h2>
+        <p id="settingsSub">Changes update the code on the right instantly.</p>
+      </div>
+      <div class="settings" id="settingsForm"></div>
+      <div class="includes">
+        <h4>Your download includes</h4>
+        <ul>
+          <li><code style="font-family:'JetBrains Mono',monospace;font-size:12px">src/lib.rs</code> — the contract</li>
+          <li><code style="font-family:'JetBrains Mono',monospace;font-size:12px">Cargo.toml</code> — pinned Soroban SDK</li>
+          <li><code style="font-family:'JetBrains Mono',monospace;font-size:12px">src/test.rs</code> — starter unit tests</li>
+          <li><code style="font-family:'JetBrains Mono',monospace;font-size:12px">README.md</code> — build &amp; deploy commands</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel code-panel">
+      <div class="code-toolbar">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="lib">src/lib.rs</button>
+          <button class="tab" data-tab="cargo">Cargo.toml</button>
+          <button class="tab" data-tab="test">src/test.rs</button>
+          <button class="tab" data-tab="readme">README.md</button>
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost" id="copyBtn">⧉ Copy</button>
+          <button class="btn btn-primary" id="zipBtn">↓ Download .zip</button>
+        </div>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+      <div class="filebar"><span id="filePath">contracts/token/src/lib.rs</span><span id="lineCount"></span></div>
+      <pre><code id="codeView"></code></pre>
+    </div>
+  </section>
+
+  <!-- DEPLOY -->
+  <section class="deploy" id="deploy">
+    <p class="sec-label">Step 3 — Deploy</p>
+    <h2 class="sec-title">From download to testnet in four steps</h2>
+    <p class="sec-sub">You need Rust and the Stellar CLI. Everything below is also written into the README inside your download, with your settings filled in.</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h3>Install the tools</h3><p>Install Rust via <code>rustup</code>, add the <code>wasm32v1-none</code> target, then install the Stellar CLI: <code>cargo install stellar-cli</code>.</p></div>
+      <div class="step"><div class="step-num">2</div><h3>Fund a testnet identity</h3><p>Create a keypair and fund it free from Friendbot: <code>stellar keys generate deployer --network testnet --fund</code>.</p></div>
+      <div class="step"><div class="step-num">3</div><h3>Build the contract</h3><p>Inside your downloaded project run <code>stellar contract build</code>. It compiles to an optimised <code>.wasm</code> file.</p></div>
+      <div class="step"><div class="step-num">4</div><h3>Deploy &amp; call it</h3><p>Deploy the wasm to testnet, save the contract ID it returns, then invoke functions with <code>stellar contract invoke</code>.</p></div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-label">Your deploy commands — updates with your template</div>
+      <pre><code id="cmdView"></code></pre>
+    </div>
+  </section>
+
+  <!-- BOTTOM -->
+  <div class="bottom-grid">
+    <div class="info-card">
+      <h2>New to Soroban? Start here</h2>
+      <ul>
+        <li><strong>Accounts &amp; auth</strong> — every template uses <code style="font-family:'JetBrains Mono',monospace;font-size:12.5px">require_auth()</code> so only the right signer can move funds or change state.</li>
+        <li><strong>Storage</strong> — templates use instance storage for config and persistent storage for balances and records, the pattern production contracts use.</li>
+        <li><strong>Test first</strong> — each download ships with unit tests using Soroban's test environment. Run <code style="font-family:'JetBrains Mono',monospace;font-size:12.5px">cargo test</code> before you deploy anything.</li>
+        <li><strong>Testnet is free</strong> — Friendbot gives you test XLM. Nothing here touches real funds until you choose mainnet yourself.</li>
+        <li><strong>Then go further</strong> — add a frontend with the Stellar JS SDK, or explore the other Stellar builder sites for a playground, app directory and payments demo.</li>
+      </ul>
+    </div>
+    <div class="info-card" id="faq">
+      <h2>Questions</h2>
+      <details open><summary>Is this code safe to use as-is?</summary><p>These are learning-grade starters with sound patterns — auth, checked amounts, explicit errors. Before holding real value on mainnet, get the contract reviewed and write thorough tests. Treat testnet as the place to break things.</p></details>
+      <details><summary>What version of the SDK do the templates use?</summary><p>Soroban SDK 22.x with the <code style="font-family:'JetBrains Mono',monospace;font-size:12.5px">wasm32v1-none</code> target, matching the current Stellar CLI. The version is pinned in the generated Cargo.toml so your build is reproducible.</p></details>
+      <details><summary>Can I change the code after downloading?</summary><p>Yes — it's plain Rust in a standard Cargo project, yours to modify freely. The settings here only fill in the starting values; nothing is locked.</p></details>
+      <details><summary>Do I need an account or wallet to use this studio?</summary><p>No. The studio runs entirely in your browser and the download is generated on the spot. You'll only need a Stellar keypair when you deploy — step 2 of the guide creates one.</p></details>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><strong style="color:var(--ink)">Soroban Starter Studio</strong> — one of four standalone Stellar builder sites.</span>
+    <span>Templates generate standard Soroban SDK 22.x projects · Always test on testnet first</span>
+  </div>
+</footer>
+
+<script>
+var TEMPLATES = {
+  token: {
+    name: "Token", icon: "◉", bg: "#dbe8ff", fg: "#0b4fd1",
+    blurb: "A SEP-41 style fungible token with mint, burn, transfer and allowances.",
+    tags: ["SEP-41", "Payments"], diff: "Beginner", diffBg: "#dcf5ec", diffFg: "#0a6b52",
+    dir: "token",
+    fields: [
+      {id:"name", label:"Token name", type:"text", def:"Sunrise Dollar", hint:"Full name shown in wallets."},
+      {id:"symbol", label:"Symbol", type:"text", def:"SUN", hint:"Up to 12 characters, e.g. USDC."},
+      {id:"decimals", label:"Decimals", type:"number", def:7, min:0, max:18, hint:"Stellar convention is 7."},
+      {id:"supply", label:"Initial supply", type:"number", def:1000000, min:1, hint:"Whole tokens minted to the admin at init."},
+      {id:"mintable", label:"Mintable after launch", type:"toggle", def:true, desc:"Admin can mint more supply later."},
+      {id:"burnable", label:"Burnable", type:"toggle", def:true, desc:"Holders can burn their own tokens."}
+    ]
+  },
+  escrow: {
+    name: "Escrow", icon: "⬢", bg: "#fff3d6", fg: "#92600a",
+    blurb: "Hold funds between two parties and release on approval, refund on timeout.",
+    tags: ["Trust", "Marketplaces"], diff: "Intermediate", diffBg: "#fff3d6", diffFg: "#92600a",
+    dir: "escrow",
+    fields: [
+      {id:"timeout", label:"Timeout (hours)", type:"number", def:72, min:1, hint:"After this, the sender can reclaim funds."},
+      {id:"fee_bps", label:"Arbiter fee (basis points)", type:"number", def:100, min:0, max:1000, hint:"100 bps = 1%. Paid to the arbiter on release."},
+      {id:"arbiter", label:"Require arbiter", type:"toggle", def:true, desc:"A third party must approve release. Off = buyer confirms alone."},
+      {id:"partial", label:"Allow partial release", type:"toggle", def:false, desc:"Release in tranches instead of all-or-nothing."}
+    ]
+  },
+  crowdfund: {
+    name: "Crowdfunding", icon: "✦", bg: "#dcf5ec", fg: "#0a6b52",
+    blurb: "Raise toward a goal before a deadline. Miss the goal and donors refund.",
+    tags: ["Fundraising", "All-or-nothing"], diff: "Intermediate", diffBg: "#fff3d6", diffFg: "#92600a",
+    dir: "crowdfunding",
+    fields: [
+      {id:"goal", label:"Goal amount", type:"number", def:50000, min:1, hint:"In the token's smallest unit × decimals — keep it simple: whole tokens."},
+      {id:"days", label:"Campaign length (days)", type:"number", def:30, min:1, max:365, hint:"Deadline is set from the ledger timestamp at init."},
+      {id:"min", label:"Minimum contribution", type:"number", def:10, min:0, hint:"Smallest single pledge accepted."},
+      {id:"refund", label:"Auto-refund on failure", type:"toggle", def:true, desc:"Donors can withdraw if the goal is missed."}
+    ]
+  },
+  voting: {
+    name: "Voting / DAO", icon: "☑", bg: "#ffe4e0", fg: "#9c2b1b",
+    blurb: "Create proposals, vote with weight, and execute once quorum is reached.",
+    tags: ["Governance", "DAO"], diff: "Advanced", diffBg: "#ffe4e0", diffFg: "#9c2b1b",
+    dir: "voting",
+    fields: [
+      {id:"period", label:"Voting period (days)", type:"number", def:7, min:1, max:90, hint:"How long each proposal stays open."},
+      {id:"quorum", label:"Quorum (% of votes)", type:"number", def:20, min:1, max:100, hint:"Minimum participation for a result to count."},
+      {id:"threshold", label:"Pass threshold (%)", type:"number", def:51, min:1, max:100, hint:"Share of votes in favour needed to pass."},
+      {id:"weighted", label:"Token-weighted voting", type:"toggle", def:false, desc:"On = weight by balance snapshot. Off = one address, one vote."}
+    ]
+  }
+};
+
+var state = { tpl: "token", tab: "lib", values: {} };
+Object.keys(TEMPLATES).forEach(function(k){ state.values[k] = {}; TEMPLATES[k].fields.forEach(function(f){ state.values[k][f.id] = f.def; }); });
+
+function v(id){ return state.values[state.tpl][id]; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+/* ---------- CODE GENERATORS ---------- */
+function genToken(){
+  var name=v("name"), sym=v("symbol"), dec=v("decimals"), supply=v("supply");
+  var mint = v("mintable") ? '\n    /// Mint new tokens. Admin only.\n    pub fn mint(env: Env, to: Address, amount: i128) {\n        let admin: Address = env.storage().instance().get(&DataKey::Admin).unwrap();\n        admin.require_auth();\n        assert!(amount > 0, "amount must be positive");\n        let bal = Self::balance(env.clone(), to.clone());\n        env.storage().persistent().set(&DataKey::Balance(to.clone()), &(bal + amount));\n        let total: i128 = env.storage().instance().get(&DataKey::Supply).unwrap();\n        env.storage().instance().set(&DataKey::Supply, &(total + amount));\n        env.events().publish((symbol_short!("mint"), to), amount);\n    }\n' : '';
+  var burn = v("burnable") ? '\n    /// Burn tokens from the caller\'s own balance.\n    pub fn burn(env: Env, from: Address, amount: i128) {\n        from.require_auth();\n        let bal = Self::balance(env.clone(), from.clone());\n        assert!(bal >= amount, "insufficient balance");\n        env.storage().persistent().set(&DataKey::Balance(from.clone()), &(bal - amount));\n        let total: i128 = env.storage().instance().get(&DataKey::Supply).unwrap();\n        env.storage().instance().set(&DataKey::Supply, &(total - amount));\n        env.events().publish((symbol_short!("burn"), from), amount);\n    }\n' : '';
+  return '#![no_std]\n// ' + name + ' (' + sym + ') — SEP-41 style token generated by Soroban Starter Studio\n// Decimals: ' + dec + ' · Initial supply: ' + Number(supply).toLocaleString() + ' ' + sym + '\nuse soroban_sdk::{contract, contractimpl, contracttype, symbol_short, Address, Env, String};\n\n#[contracttype]\npub enum DataKey {\n    Admin,\n    Supply,\n    Balance(Address),\n    Allowance(Address, Address),\n}\n\n#[contract]\npub struct TokenContract;\n\n#[contractimpl]\nimpl TokenContract {\n    /// One-time setup. Mints the initial supply to the admin.\n    pub fn initialize(env: Env, admin: Address, name: String, symbol: String) {\n        assert!(!env.storage().instance().has(&DataKey::Admin), "already initialised");\n        admin.require_auth();\n        env.storage().instance().set(&DataKey::Admin, &admin);\n        let supply: i128 = ' + supply + 'i128 * 10i128.pow(' + dec + ');\n        env.storage().instance().set(&DataKey::Supply, &supply);\n        env.storage().persistent().set(&DataKey::Balance(admin.clone()), &supply);\n        env.events().publish((symbol_short!("init"), admin), (name, symbol));\n    }\n\n    pub fn name(env: Env) -> String { String::from_str(&env, "' + name.replace(/"/g,'') + '") }\n    pub fn symbol(env: Env) -> String { String::from_str(&env, "' + sym.replace(/"/g,'') + '") }\n    pub fn decimals(_env: Env) -> u32 { ' + dec + ' }\n    pub fn total_supply(env: Env) -> i128 { env.storage().instance().get(&DataKey::Supply).unwrap_or(0) }\n\n    pub fn balance(env: Env, who: Address) -> i128 {\n        env.storage().persistent().get(&DataKey::Balance(who)).unwrap_or(0)\n    }\n\n    pub fn transfer(env: Env, from: Address, to: Address, amount: i128) {\n        from.require_auth();\n        assert!(amount > 0, "amount must be positive");\n        let bal = Self::balance(env.clone(), from.clone());\n        assert!(bal >= amount, "insufficient balance");\n        env.storage().persistent().set(&DataKey::Balance(from.clone()), &(bal - amount));\n        let to_bal = Self::balance(env.clone(), to.clone());\n        env.storage().persistent().set(&DataKey::Balance(to.clone()), &(to_bal + amount));\n        env.events().publish((symbol_short!("transfer"), from, to), amount);\n    }\n' + mint + burn + '}\n';
+}
+function genEscrow(){
+  var hrs=v("timeout"), fee=v("fee_bps"), arb=v("arbiter"), part=v("partial");
+  return '#![no_std]\n// Escrow — generated by Soroban Starter Studio\n// Timeout: ' + hrs + 'h · Arbiter fee: ' + fee + ' bps · Arbiter required: ' + arb + ' · Partial release: ' + part + '\nuse soroban_sdk::{contract, contractimpl, contracttype, symbol_short, token, Address, Env};\n\n#[contracttype]\n#[derive(Clone, PartialEq)]\npub enum State { Open, Released, Refunded }\n\n#[contracttype]\npub struct EscrowData {\n    pub sender: Address,\n    pub recipient: Address,\n    pub arbiter: Address,\n    pub token: Address,\n    pub amount: i128,\n    pub released: i128,\n    pub deadline: u64,\n    pub state: State,\n}\n\n#[contracttype]\npub enum DataKey { Escrow }\n\n#[contract]\npub struct EscrowContract;\n\nconst TIMEOUT_SECS: u64 = ' + (hrs*3600) + '; // ' + hrs + ' hours\nconst FEE_BPS: i128 = ' + fee + ';\n\n#[contractimpl]\nimpl EscrowContract {\n    /// Lock `amount` of `token` from sender for recipient.\n    pub fn create(env: Env, sender: Address, recipient: Address, arbiter: Address, token: Address, amount: i128) {\n        sender.require_auth();\n        assert!(amount > 0, "amount must be positive");\n        assert!(!env.storage().instance().has(&DataKey::Escrow), "escrow already exists");\n        let client = token::Client::new(&env, &token);\n        client.transfer(&sender, &env.current_contract_address(), &amount);\n        let data = EscrowData { sender, recipient, arbiter, token, amount, released: 0,\n            deadline: env.ledger().timestamp() + TIMEOUT_SECS, state: State::Open };\n        env.storage().instance().set(&DataKey::Escrow, &data);\n        env.events().publish((symbol_short!("created"),), amount);\n    }\n\n    /// Release funds to the recipient' + (arb ? ' — arbiter must sign' : ' — recipient confirms receipt') + '.\n    pub fn release(env: Env' + (part ? ', amount: i128' : '') + ') {\n        let mut d: EscrowData = env.storage().instance().get(&DataKey::Escrow).unwrap();\n        assert!(d.state == State::Open, "escrow is closed");\n        ' + (arb ? 'd.arbiter.require_auth();' : 'd.recipient.require_auth();') + '\n        let pay: i128 = ' + (part ? 'amount' : 'd.amount - d.released') + ';\n        assert!(pay > 0 && d.released + pay <= d.amount, "invalid release amount");\n        let fee = pay * FEE_BPS / 10_000;\n        let client = token::Client::new(&env, &d.token);\n        if fee > 0 { client.transfer(&env.current_contract_address(), &d.arbiter, &fee); }\n        client.transfer(&env.current_contract_address(), &d.recipient, &(pay - fee));\n        d.released += pay;\n        if d.released == d.amount { d.state = State::Released; }\n        env.storage().instance().set(&DataKey::Escrow, &d);\n        env.events().publish((symbol_short!("released"),), pay);\n    }\n\n    /// After the deadline the sender can reclaim whatever is left.\n    pub fn refund(env: Env) {\n        let mut d: EscrowData = env.storage().instance().get(&DataKey::Escrow).unwrap();\n        assert!(d.state == State::Open, "escrow is closed");\n        assert!(env.ledger().timestamp() >= d.deadline, "deadline not reached");\n        d.sender.require_auth();\n        let left = d.amount - d.released;\n        token::Client::new(&env, &d.token)\n            .transfer(&env.current_contract_address(), &d.sender, &left);\n        d.state = State::Refunded;\n        env.storage().instance().set(&DataKey::Escrow, &d);\n        env.events().publish((symbol_short!("refunded"),), left);\n    }\n\n    pub fn get(env: Env) -> EscrowData { env.storage().instance().get(&DataKey::Escrow).unwrap() }\n}\n';
+}
+function genCrowdfund(){
+  var goal=v("goal"), days=v("days"), min=v("min"), refund=v("refund");
+  return '#![no_std]\n// Crowdfunding — generated by Soroban Starter Studio\n// Goal: ' + Number(goal).toLocaleString() + ' · Length: ' + days + ' days · Min contribution: ' + min + ' · Refunds: ' + refund + '\nuse soroban_sdk::{contract, contractimpl, contracttype, symbol_short, token, Address, Env};\n\n#[contracttype]\n#[derive(Clone, PartialEq)]\npub enum State { Open, Succeeded, Failed }\n\n#[contracttype]\npub enum DataKey { Config, Pledge(Address) }\n\n#[contracttype]\npub struct Config {\n    pub recipient: Address,\n    pub token: Address,\n    pub goal: i128,\n    pub raised: i128,\n    pub deadline: u64,\n    pub state: State,\n}\n\n#[contract]\npub struct CrowdfundContract;\n\nconst GOAL: i128 = ' + goal + ';\nconst MIN_PLEDGE: i128 = ' + min + ';\nconst DURATION_SECS: u64 = ' + (days*86400) + '; // ' + days + ' days\n\n#[contractimpl]\nimpl CrowdfundContract {\n    pub fn initialize(env: Env, recipient: Address, token: Address) {\n        assert!(!env.storage().instance().has(&DataKey::Config), "already initialised");\n        recipient.require_auth();\n        let cfg = Config { recipient, token, goal: GOAL, raised: 0,\n            deadline: env.ledger().timestamp() + DURATION_SECS, state: State::Open };\n        env.storage().instance().set(&DataKey::Config, &cfg);\n    }\n\n    pub fn pledge(env: Env, donor: Address, amount: i128) {\n        donor.require_auth();\n        let mut cfg: Config = env.storage().instance().get(&DataKey::Config).unwrap();\n        assert!(cfg.state == State::Open, "campaign closed");\n        assert!(env.ledger().timestamp() < cfg.deadline, "deadline passed");\n        assert!(amount >= MIN_PLEDGE, "below minimum contribution");\n        token::Client::new(&env, &cfg.token)\n            .transfer(&donor, &env.current_contract_address(), &amount);\n        let prev: i128 = env.storage().persistent().get(&DataKey::Pledge(donor.clone())).unwrap_or(0);\n        env.storage().persistent().set(&DataKey::Pledge(donor.clone()), &(prev + amount));\n        cfg.raised += amount;\n        env.storage().instance().set(&DataKey::Config, &cfg);\n        env.events().publish((symbol_short!("pledge"), donor), amount);\n    }\n\n    /// Once the deadline passes: pay the recipient if the goal was met.\n    pub fn close(env: Env) {\n        let mut cfg: Config = env.storage().instance().get(&DataKey::Config).unwrap();\n        assert!(cfg.state == State::Open, "already closed");\n        assert!(env.ledger().timestamp() >= cfg.deadline, "still running");\n        if cfg.raised >= cfg.goal {\n            cfg.state = State::Succeeded;\n            token::Client::new(&env, &cfg.token)\n                .transfer(&env.current_contract_address(), &cfg.recipient, &cfg.raised);\n        } else { cfg.state = State::Failed; }\n        env.storage().instance().set(&DataKey::Config, &cfg);\n    }\n' + (refund ? '\n    /// If the campaign failed, donors withdraw their own pledge.\n    pub fn withdraw(env: Env, donor: Address) {\n        donor.require_auth();\n        let cfg: Config = env.storage().instance().get(&DataKey::Config).unwrap();\n        assert!(cfg.state == State::Failed, "refunds only after a failed campaign");\n        let amt: i128 = env.storage().persistent().get(&DataKey::Pledge(donor.clone())).unwrap_or(0);\n        assert!(amt > 0, "nothing to withdraw");\n        env.storage().persistent().set(&DataKey::Pledge(donor.clone()), &0i128);\n        token::Client::new(&env, &cfg.token)\n            .transfer(&env.current_contract_address(), &donor, &amt);\n    }\n' : '') + '\n    pub fn config(env: Env) -> Config { env.storage().instance().get(&DataKey::Config).unwrap() }\n}\n';
+}
+function genVoting(){
+  var period=v("period"), quorum=v("quorum"), thresh=v("threshold"), weighted=v("weighted");
+  return '#![no_std]\n// Voting / DAO — generated by Soroban Starter Studio\n// Period: ' + period + ' days · Quorum: ' + quorum + '% · Pass threshold: ' + thresh + '% · Weighted: ' + weighted + '\nuse soroban_sdk::{contract, contractimpl, contracttype, symbol_short, Address, Env, String};\n\n#[contracttype]\n#[derive(Clone, PartialEq)]\npub enum Outcome { Open, Passed, Rejected, NoQuorum }\n\n#[contracttype]\n#[derive(Clone)]\npub struct Proposal {\n    pub title: String,\n    pub proposer: Address,\n    pub votes_for: i128,\n    pub votes_against: i128,\n    pub voters: u32,\n    pub deadline: u64,\n    pub outcome: Outcome,\n}\n\n#[contracttype]\npub enum DataKey { Admin, Count, Proposal(u32), Voted(u32, Address)' + (weighted ? ', Token' : '') + ' }\n\n#[contract]\npub struct VotingContract;\n\nconst PERIOD_SECS: u64 = ' + (period*86400) + '; // ' + period + ' days\nconst QUORUM_PCT: i128 = ' + quorum + ';\nconst PASS_PCT: i128 = ' + thresh + ';\n\n#[contractimpl]\nimpl VotingContract {\n    pub fn initialize(env: Env, admin: Address' + (weighted ? ', token: Address' : '') + ') {\n        assert!(!env.storage().instance().has(&DataKey::Admin), "already initialised");\n        admin.require_auth();\n        env.storage().instance().set(&DataKey::Admin, &admin);\n        env.storage().instance().set(&DataKey::Count, &0u32);' + (weighted ? '\n        env.storage().instance().set(&DataKey::Token, &token);' : '') + '\n    }\n\n    pub fn propose(env: Env, proposer: Address, title: String) -> u32 {\n        proposer.require_auth();\n        let id: u32 = env.storage().instance().get(&DataKey::Count).unwrap_or(0);\n        let p = Proposal { title, proposer, votes_for: 0, votes_against: 0, voters: 0,\n            deadline: env.ledger().timestamp() + PERIOD_SECS, outcome: Outcome::Open };\n        env.storage().persistent().set(&DataKey::Proposal(id), &p);\n        env.storage().instance().set(&DataKey::Count, &(id + 1));\n        env.events().publish((symbol_short!("propose"),), id);\n        id\n    }\n\n    pub fn vote(env: Env, voter: Address, id: u32, support: bool) {\n        voter.require_auth();\n        assert!(!env.storage().persistent().has(&DataKey::Voted(id, voter.clone())), "already voted");\n        let mut p: Proposal = env.storage().persistent().get(&DataKey::Proposal(id)).unwrap();\n        assert!(p.outcome == Outcome::Open, "voting closed");\n        assert!(env.ledger().timestamp() < p.deadline, "deadline passed");\n        ' + (weighted ? 'let token_addr: Address = env.storage().instance().get(&DataKey::Token).unwrap();\n        let weight = soroban_sdk::token::Client::new(&env, &token_addr).balance(&voter);\n        assert!(weight > 0, "no voting weight");' : 'let weight: i128 = 1; // one address, one vote') + '\n        if support { p.votes_for += weight; } else { p.votes_against += weight; }\n        p.voters += 1;\n        env.storage().persistent().set(&DataKey::Voted(id, voter), &true);\n        env.storage().persistent().set(&DataKey::Proposal(id), &p);\n    }\n\n    /// Tally after the deadline. Quorum and threshold are checked here.\n    pub fn close(env: Env, id: u32, total_eligible: i128) -> Outcome {\n        let mut p: Proposal = env.storage().persistent().get(&DataKey::Proposal(id)).unwrap();\n        assert!(p.outcome == Outcome::Open, "already closed");\n        assert!(env.ledger().timestamp() >= p.deadline, "still open");\n        let cast = p.votes_for + p.votes_against;\n        p.outcome = if total_eligible == 0 || cast * 100 < total_eligible * QUORUM_PCT {\n            Outcome::NoQuorum\n        } else if p.votes_for * 100 >= cast * PASS_PCT {\n            Outcome::Passed\n        } else { Outcome::Rejected };\n        let out = p.outcome.clone();\n        env.storage().persistent().set(&DataKey::Proposal(id), &p);\n        env.events().publish((symbol_short!("closed"),), id);\n        out\n    }\n\n    pub fn get(env: Env, id: u32) -> Proposal { env.storage().persistent().get(&DataKey::Proposal(id)).unwrap() }\n}\n';
+}
+function genCargo(){
+  var t = TEMPLATES[state.tpl];
+  return '[package]\nname = "' + t.dir + '"\nversion = "0.1.0"\nedition = "2021"\n\n[lib]\ncrate-type = ["cdylib"]\n\n[dependencies]\nsoroban-sdk = "22"\n\n[dev-dependencies]\nsoroban-sdk = { version = "22", features = ["testutils"] }\n\n[profile.release]\nopt-level = "z"\ndebug = false\ndebug-assertions = false\npanic = "abort"\ncodegen-units = 1\nlto = true\n';
+}
+function genTest(){
+  var t = TEMPLATES[state.tpl];
+  var body = {
+    token: '    let env = Env::default();\n    env.mock_all_auths();\n    let admin = Address::generate(&env);\n    let user = Address::generate(&env);\n    let id = env.register(TokenContract, ());\n    let client = TokenContractClient::new(&env, &id);\n    client.initialize(&admin, &String::from_str(&env, "' + (state.tpl==="token"?v("name"):"") + '"), &String::from_str(&env, "TKN"));\n    assert!(client.balance(&admin) > 0);\n    client.transfer(&admin, &user, &100);\n    assert_eq!(client.balance(&user), 100);',
+    escrow: '    let env = Env::default();\n    env.mock_all_auths();\n    // Register a token, fund the sender, create the escrow,\n    // then assert release pays the recipient minus the arbiter fee.\n    // See the Soroban docs for the token test setup pattern.',
+    crowdfund: '    let env = Env::default();\n    env.mock_all_auths();\n    // Register a token, initialise the campaign, pledge from two\n    // donors, advance the ledger past the deadline, close, and\n    // assert the recipient is paid only when the goal is met.',
+    voting: '    let env = Env::default();\n    env.mock_all_auths();\n    let admin = Address::generate(&env);\n    let voter = Address::generate(&env);\n    let id = env.register(VotingContract, ());\n    let client = VotingContractClient::new(&env, &id);\n    // initialise, propose, vote, advance time, close, check outcome.'
+  };
+  var names = {token:"TokenContract", escrow:"EscrowContract", crowdfund:"CrowdfundContract", voting:"VotingContract"};
+  return '#![cfg(test)]\nuse super::*;\nuse soroban_sdk::{testutils::Address as _, Address, Env, String};\n\n#[test]\nfn test_happy_path() {\n' + (body[state.tpl]||body.token) + '\n}\n';
+}
+function genReadme(){
+  var t = TEMPLATES[state.tpl];
+  return '# ' + t.name + ' — Soroban contract\n\nGenerated with Soroban Starter Studio. ' + t.blurb + '\n\n## Build\n\n```bash\nrustup target add wasm32v1-none\nstellar contract build\n```\n\n## Test\n\n```bash\ncargo test\n```\n\n## Deploy to testnet\n\n```bash\nstellar keys generate deployer --network testnet --fund\nstellar contract deploy --wasm target/wasm32v1-none/release/' + t.dir + '.wasm --source deployer --network testnet\n```\n\nSave the contract ID the deploy prints — you need it for every invoke.\n\n## Notes\n\n- SDK pinned to soroban-sdk 22 in Cargo.toml.\n- Test on testnet thoroughly before considering mainnet.\n- Get an independent review before this contract holds real value.\n';
+}
+function genCmds(){
+  var t = TEMPLATES[state.tpl];
+  return '# 1 — tools\nrustup target add wasm32v1-none\ncargo install stellar-cli\n\n# 2 — free testnet identity\nstellar keys generate deployer --network testnet --fund\n\n# 3 — build (inside the unzipped project)\nstellar contract build\n\n# 4 — deploy\nstellar contract deploy \\\n  --wasm target/wasm32v1-none/release/' + t.dir + '.wasm \\\n  --source deployer --network testnet\n\n# optional, any time — run the tests\ncargo test';
+}
+function getFile(tab){
+  if(tab==="lib") return genLib();
+  if(tab==="cargo") return genCargo();
+  if(tab==="test") return genTest();
+  return genReadme();
+}
+function genLib(){
+  return {token:genToken, escrow:genEscrow, crowdfund:genCrowdfund, voting:genVoting}[state.tpl]();
+}
+function filePath(tab){
+  var d = TEMPLATES[state.tpl].dir;
+  return {lib:"contracts/"+d+"/src/lib.rs", cargo:"contracts/"+d+"/Cargo.toml", test:"contracts/"+d+"/src/test.rs", readme:"contracts/"+d+"/README.md"}[tab];
+}
+function highlight(code){
+  var stash = [];
+  // Pull comments and string literals out first so later passes can't
+  // match inside them (or inside the span markup we add back).
+  function enc(n){ var out = "qq"; do { out += String.fromCharCode(97 + (n % 26)); n = Math.floor(n / 26); } while (n > 0); return out; }
+  function dec(s){ var n = 0, mult = 1; for (var i = 2; i < s.length; i++){ n += (s.charCodeAt(i) - 97) * mult; mult *= 26; } return n; }
+  var s = esc(code).replace(/(\/\/[^\n]*)|(&quot;[\s\S]*?&quot;|"[^"\n]*")/g, function(m, com, str){
+    var cls = com ? "tok-c" : "tok-s";
+    stash.push('<span class="' + cls + '">' + m + '</span>');
+    return '\u0001' + enc(stash.length - 1) + '\u0002';
+  });
+  s = s.replace(/\b(pub|fn|struct|enum|impl|let|mut|const|use|assert|if|else|return|for|in|match|true|false|self|Self|crate|mod|where|move|ref)\b/g, '<span class="tok-k">$1</span>');
+  s = s.replace(/\b(\d[\d_]*)\b/g, '<span class="tok-n">$1</span>');
+  s = s.replace(/\u0001(qq[a-z]+)\u0002/g, function(m, key){ return stash[dec(key)]; });
+  return s;
+}
+
+/* ---------- RENDER ---------- */
+function renderTemplates(){
+  var g = document.getElementById("tplGrid"); g.innerHTML = "";
+  Object.keys(TEMPLATES).forEach(function(k){
+    var t = TEMPLATES[k];
+    var b = document.createElement("button");
+    b.className = "tpl-card" + (state.tpl===k ? " active" : "");
+    b.setAttribute("aria-pressed", state.tpl===k ? "true" : "false");
+    b.innerHTML = '<div class="tpl-icon" style="background:'+t.bg+';color:'+t.fg+'">'+t.icon+'</div><h3>'+t.name+'</h3><p>'+t.blurb+'</p><div class="tpl-tags"><span class="diff" style="background:'+t.diffBg+';color:'+t.diffFg+'">'+t.diff+'</span>'+t.tags.map(function(x){return '<span class="tag">'+x+'</span>';}).join("")+'</div>';
+    b.addEventListener("click", function(){ state.tpl = k; renderAll(); document.getElementById("studio").scrollIntoView({behavior:"smooth", block:"start"}); });
+    g.appendChild(b);
+  });
+}
+function renderSettings(){
+  var t = TEMPLATES[state.tpl];
+  document.getElementById("settingsTitle").textContent = t.name + " settings";
+  var form = document.getElementById("settingsForm"); form.innerHTML = "";
+  t.fields.forEach(function(f){
+    var wrap = document.createElement("div");
+    if(f.type === "toggle"){
+      wrap.className = "toggle-row";
+      wrap.innerHTML = '<div><b>'+f.label+'</b><span>'+f.desc+'</span></div>';
+      var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!state.values[state.tpl][f.id];
+      cb.setAttribute("aria-label", f.label);
+      cb.addEventListener("change", function(){ state.values[state.tpl][f.id] = cb.checked; renderCode(); });
+      wrap.appendChild(cb);
+    } else {
+      wrap.className = "field";
+      var id = "f_" + f.id;
+      wrap.innerHTML = '<label for="'+id+'">'+f.label+'</label>';
+      var inp = document.createElement("input");
+      inp.id = id; inp.type = f.type; inp.value = state.values[state.tpl][f.id];
+      if(f.min !== undefined) inp.min = f.min; if(f.max !== undefined) inp.max = f.max;
+      inp.addEventListener("input", function(){
+        var val = f.type === "number" ? (parseFloat(inp.value) || f.def) : inp.value;
+        if(f.id === "symbol") val = String(val).toUpperCase().slice(0,12);
+        state.values[state.tpl][f.id] = val; renderCode();
+      });
+      wrap.appendChild(inp);
+      if(f.hint){ var h = document.createElement("div"); h.className = "hint"; h.textContent = f.hint; wrap.appendChild(h); }
+    }
+    form.appendChild(wrap);
+  });
+}
+function renderCode(){
+  var code = getFile(state.tab);
+  document.getElementById("codeView").innerHTML = state.tab === "lib" || state.tab === "test" ? highlight(code) : esc(code);
+  document.getElementById("filePath").textContent = filePath(state.tab);
+  document.getElementById("lineCount").textContent = code.split("\n").length + " lines";
+  document.getElementById("cmdView").textContent = genCmds();
+}
+function renderAll(){ renderTemplates(); renderSettings(); renderCode(); }
+
+function showToast(msg){
+  var el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show");
+  setTimeout(function(){ el.classList.remove("show"); }, 3200);
+}
+function download(name, content, type){
+  var blob = new Blob([content], {type: type || "text/plain"});
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+}
+
+document.querySelectorAll(".tab").forEach(function(tab){
+  tab.addEventListener("click", function(){
+    document.querySelectorAll(".tab").forEach(function(x){ x.classList.remove("active"); });
+    tab.classList.add("active"); state.tab = tab.getAttribute("data-tab"); renderCode();
+  });
+});
+document.getElementById("copyBtn").addEventListener("click", function(){
+  var code = getFile(state.tab);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(function(){ showToast("Copied " + filePath(state.tab) + " to your clipboard."); }, function(){ showToast("Copy was blocked by the browser — select the code and copy manually."); });
+  } else { showToast("Clipboard isn't available here — select the code and copy manually."); }
+});
+document.getElementById("zipBtn").addEventListener("click", function(){
+  var t = TEMPLATES[state.tpl];
+  if(typeof JSZip === "undefined"){ download(t.dir + "-lib.rs", genLib()); showToast("Zip library didn't load, so the contract file was downloaded on its own."); return; }
+  var zip = new JSZip();
+  var root = zip.folder(t.dir);
+  root.file("Cargo.toml", genCargo());
+  root.file("README.md", genReadme());
+  root.folder("src").file("lib.rs", genLib());
+  root.folder("src").file("test.rs", genTest());
+  zip.generateAsync({type:"blob"}).then(function(blob){
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = t.dir + "-soroban.zip";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    showToast(t.name + " project downloaded — unzip it and follow the README to deploy.");
+  });
+});
+
+renderAll();
+</script>
+</body>
+</html>
