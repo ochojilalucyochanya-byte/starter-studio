@@ -4,7 +4,9 @@ Generate deploy-ready Soroban smart contracts from templates — a launchpad for
 
 ## About
 
-This repo is the Soroban Starter Studio website. It's for new Soroban builders who want a working contract fast: pick a template — token, escrow, crowdfunding or voting — adjust the settings, and download the complete deploy-ready Rust project with tests and a deploy guide.
+This repo is the Soroban Starter Studio website — a place to generate a working Soroban contract fast: pick a template — token, escrow, crowdfunding or voting — adjust the settings, and download the complete deploy-ready Rust project with tests and a deploy guide.
+
+Built by Solstice.
 
 ## What it does
 
