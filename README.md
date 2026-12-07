@@ -1,12 +1,12 @@
 # Soroban Starter Studio
 
-Generate deploy-ready Soroban smart contracts from templates — a launchpad for new Soroban builders.
+A launchpad for new Soroban builders: pick a contract template, tweak the settings, and download a complete, deploy-ready Rust project — with tests and a deploy guide included.
 
 ## About
 
-This repo is the Soroban Starter Studio website — a place to generate a working Soroban contract fast: pick a template — token, escrow, crowdfunding or voting — adjust the settings, and download the complete deploy-ready Rust project with tests and a deploy guide.
+Starter Studio is a contract generator for people building on Soroban for the first time. You pick one of four templates — a SEP-41 token, an escrow, a crowdfunding campaign, or a voting/DAO contract — adjust its settings, and the site regenerates the complete Rust code live, with tabs for `lib.rs`, `Cargo.toml`, starter tests and a README, plus a copy button and a Download .zip of the full project. A four-step deploy guide with template-specific Stellar CLI commands, a beginner's Soroban primer, and an FAQ round it out. The four templates also exist here as real, compilable contracts under `contracts/` — one crate per template — so the generator's output is backed by code that actually builds and passes its tests. Those contracts are source only and have not been deployed; there are no contract addresses yet.
 
-<img src="assets/logo.jpg" alt="Solstice logo" width="200">
+<img src="frontend/assets/logo.jpg" alt="Solstice logo" width="200">
 
 Built by Solstice.
 
@@ -21,32 +21,26 @@ Four contract templates, each with its own settings that regenerate complete, sy
 
 Each template shows tabs for `lib.rs`, `Cargo.toml`, starter tests, and a README, with a copy button and a Download .zip of the full deploy-ready project. A four-step deploy guide with template-specific Stellar CLI commands, a beginner's Soroban primer, and an FAQ round out the page.
 
+## Layout
+
+- `frontend/` — the website: `index.html`, `css/style.css`, `js/main.js`, `assets/logo.jpg`
+- `contracts/` — the four template contracts as a Cargo workspace: `token/`, `escrow/`, `crowdfunding/`, `voting/` (soroban-sdk 30.0.0)
+- `.env.example` — public config template; copy it to `.env` and never commit the real one
+- `README.md` — this file
+
 ## Deploy
 
-This site is a single static file, so any static host works — no build step, no server.
+The site is a static site — no build step, no server — and the files a host needs are all in `frontend/`:
 
-### GitHub Pages (free)
-
-1. On GitHub, open this repo → **Settings** → **Pages**.
-2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-3. Choose branch **main** and folder **/ (root)**, then **Save**.
-4. After a minute or two, the site is live at `https://silver257-web.github.io/starter-studio/`.
-
-### Vercel (free)
-
-Import this repo at [vercel.com/new](https://vercel.com/new) — no framework preset or build command needed. Vercel gives it a live URL automatically.
-
-### Netlify (free)
-
-Drag the repo folder onto [app.netlify.com/drop](https://app.netlify.com/drop), or import the repo — no build command needed.
+- **GitHub Pages:** the branch picker only offers the repo root or `/docs`, so use the Static HTML workflow instead — Pages → Build and deployment → GitHub Actions → Static HTML — and set the workflow's upload path to `frontend/`. The site then lives at `https://silver257-web.github.io/starter-studio/`.
+- **Vercel:** import the repo at [vercel.com/new](https://vercel.com/new) and set the Root Directory to `frontend/`. No framework preset or build command needed.
+- **Netlify:** set the Publish directory to `frontend/`, or drag the `frontend/` folder onto [app.netlify.com/drop](https://app.netlify.com/drop).
 
 ## Run it locally
 
-Open `index.html` in any modern browser, or serve it with:
-
 ```bash
 git clone https://github.com/silver257-web/starter-studio.git
-cd starter-studio
+cd starter-studio/frontend
 python3 -m http.server 8000
 ```
 
@@ -90,9 +84,15 @@ cp .env.example .env
 
 `.env` is gitignored and never committed. `STELLAR_NETWORK`, `HORIZON_URL` and `SOROBAN_RPC_URL` default to testnet; each of the four contracts gets its own `CONTRACT_ID` after deployment — use one `.env` per contract, or a `CONTRACT_ID_<NAME>` entry per contract, as needed.
 
-## Part of the Stellar Soroban Hub set
+## Part of the Stellar Soroban set
 
 - Soroban Playground
 - Soroban Starter Studio (this repo)
 - Stellar App Directory
 - Stellar Payments Demo
+- Heirloom
+- Stub
+- Stronghold
+- Raincover
+- Encore
+- Mutual
