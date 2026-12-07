@@ -6,10 +6,6 @@ A launchpad for new Soroban builders: pick a contract template, tweak the settin
 
 Starter Studio is a contract generator for people building on Soroban for the first time. You pick one of four templates — a SEP-41 token, an escrow, a crowdfunding campaign, or a voting/DAO contract — adjust its settings, and the site regenerates the complete Rust code live, with tabs for `lib.rs`, `Cargo.toml`, starter tests and a README, plus a copy button and a Download .zip of the full project. A four-step deploy guide with template-specific Stellar CLI commands, a beginner's Soroban primer, and an FAQ round it out. The four templates also exist here as real, compilable contracts under `contracts/` — one crate per template — so the generator's output is backed by code that actually builds and passes its tests. Those contracts are source only and have not been deployed; there are no contract addresses yet.
 
-<img src="frontend/assets/logo.jpg" alt="Solstice logo" width="200">
-
-Built by Solstice.
-
 ## What it does
 
 Four contract templates, each with its own settings that regenerate complete, syntax-highlighted Rust code live:
@@ -96,3 +92,5 @@ cp .env.example .env
 - Raincover
 - Encore
 - Mutual
+
+Built by Solstice.
